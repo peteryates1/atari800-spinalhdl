@@ -4,7 +4,13 @@
 //   sbt "hdl/runMain retro.boards.Atari800WukongSv"
 //   sbt "hdl/runMain retro.boards.Atari800Rp2040HdmiLgSv"
 
+// JOP's hardware project -- the boards, the parts and the generic pin binding
+// (hw.binding) -- from the sibling checkout, as source (jop-spinalhdl's status
+// item 216, step 5). The Wukong top makes its ports and its XDC from it.
+lazy val hardware = ProjectRef(file("../jop-spinalhdl"), "hardware")
+
 lazy val hdl = (project in file("hdl"))
+  .dependsOn(hardware)
   .settings(
     name := "hdl",
     scalaVersion := "2.13.18",

@@ -8,6 +8,7 @@ import retro.machines.atari._
 
 import spinal.core._
 import spinal.lib._
+import hw.binding.Request
 
 // ============================================================================
 // Phase 2c: Atari 800 on the QMTech Wukong (XC7A100T) at native 1080p60, with the
@@ -38,30 +39,38 @@ class WukongAtariMmcm extends BlackBox {
 }
 
 class Atari800WukongTop extends Component {
+  // The board ports, made from WukongAtariBinding's requests (jop-spinalhdl's
+  // hw.binding): the same requests its generated XDC binds to pins, so a port
+  // and its pin cannot be named apart. Made in this order, which is the
+  // module's port order.
   val io = new Bundle {
-    val clk_in      = in  Bool()             // 50 MHz oscillator (M21)
-    val rst_n       = in  Bool()             // reset button, active-low (H7)
-    // Supervisor SPI link (Pico 2 W SPI1 -> J10/bank35): keyboard, control, etc.
-    val fpga_spi_sck  = in  Bool()           // G7  <- Pico GP14 (SCK)
-    val fpga_spi_mosi = in  Bool()           // G8  <- Pico GP15 (TX)
-    val fpga_spi_csn  = in  Bool()           // G5  <- Pico GP13 (CSn)
-    val fpga_spi_miso = out Bool()           // D5  -> Pico GP12 (RX)
-    // HDMI
-    val tmds_clk_p  = out Bool()
-    val tmds_clk_n  = out Bool()
-    val tmds_data_p = out Bits(3 bits)
-    val tmds_data_n = out Bits(3 bits)
-    // W9825 SDRAM (16-bit)
-    val sdram_clk   = out Bool()
-    val sdram_cke   = out Bool()
-    val sdram_csn   = out Bool()
-    val sdram_rasn  = out Bool()
-    val sdram_casn  = out Bool()
-    val sdram_wen   = out Bool()
-    val sdram_ba    = out Bits(2 bits)
-    val sdram_addr  = out Bits(13 bits)
-    val sdram_dqm   = out Bits(2 bits)
-    val sdram_dq    = inout(Analog(Bits(16 bits)))
+    private val b = WukongAtariBinding
+    val clk_in      = Request.makeBool(b.clock)   // 50 MHz oscillator
+    val rst_n       = Request.makeBool(b.reset)   // reset button, active-low
+    // Supervisor SPI link (Pico 2 W SPI1 on the J11 header): keyboard, control, etc.
+    private val spi = Request.make(b.spi)
+    val fpga_spi_sck  = spi("SCK")
+    val fpga_spi_mosi = spi("MOSI")
+    val fpga_spi_csn  = spi("CSn")
+    val fpga_spi_miso = spi("MISO")
+    // HDMI (TMDS_33)
+    private val hdmi = Request.make(b.hdmi)
+    val tmds_clk_p  = hdmi("CLK_P")
+    val tmds_clk_n  = hdmi("CLK_N")
+    val tmds_data_p = hdmi.bits("tmds_data_p")
+    val tmds_data_n = hdmi.bits("tmds_data_n")
+    // W9825 SDRAM (16-bit); its data bus a raw inout this design drives
+    private val sdram = Request.make(b.sdram)
+    val sdram_clk   = sdram("CLK")
+    val sdram_cke   = sdram("CKE")
+    val sdram_csn   = sdram("CS_n")
+    val sdram_rasn  = sdram("RAS_n")
+    val sdram_casn  = sdram("CAS_n")
+    val sdram_wen   = sdram("WE_n")
+    val sdram_ba    = sdram.bits("sdram_ba")
+    val sdram_addr  = sdram.bits("sdram_addr")
+    val sdram_dqm   = sdram.bits("sdram_dqm")
+    val sdram_dq    = sdram.bits("sdram_dq")
   }
   noIoPrefix()
 
