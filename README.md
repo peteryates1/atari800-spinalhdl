@@ -85,6 +85,10 @@ tools/
 ### Prerequisites
 
 - **JDK 11+** and **SBT 1.9+** — SpinalHDL (generates the SystemVerilog)
+- **[jop-spinalhdl](https://github.com/peteryates1/jop-spinalhdl) checked out beside this
+  repo** (`../jop-spinalhdl`): the build takes its `hardware` project as source
+  (`ProjectRef` in `build.sbt`) -- the boards' pin data and the generic pin binding the
+  Wukong top makes its ports and XDC from
 - **FPGA toolchain** for your board:
   - Intel Quartus Prime 25.1+ (Lite) — Cyclone 10 LP (10CL025)
   - Vivado 2025.2 — Artix-7 (Wukong, i9+)

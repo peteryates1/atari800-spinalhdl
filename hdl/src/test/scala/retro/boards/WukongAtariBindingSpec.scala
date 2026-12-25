@@ -7,10 +7,16 @@ import org.scalatest.funsuite.AnyFunSuite
 /**
  * The Wukong top's constraints, generated through jop-spinalhdl's generic
  * layer (WukongAtariBinding, hw.binding), hold the same substance as the
- * hand-written wukong_atari.xdc the Vivado flow reads: every port on the
- * same pin with the same I/O standard, the 50 MHz clock, and the
- * configuration bank. Comments and order may differ, and the generated file
- * adds no bitstream compression (neither file asks for it).
+ * hand-written wukong_atari.xdc they replaced: every port on the same pin
+ * with the same I/O standard, the 50 MHz clock, and the configuration bank.
+ * Comments and order may differ, and the generated file adds no bitstream
+ * compression (neither file asks for it).
+ *
+ * The hand-written file is kept here, frozen, as this spec's oracle
+ * (hdl/src/test/resources/wukong_atari.handwritten.xdc). The Vivado flow
+ * reads the generated one since 2026-12-25: built from each, the two
+ * implementations gave identical I/O placement, routed timing and
+ * utilization reports.
  *
  * PROVED RED 2026-12-25: with the SDRAM request's DQM0 and DQM1 swapped,
  * "sdram_dqm[0]: hand-written J25, generated K23" and its twin.
@@ -51,11 +57,11 @@ class WukongAtariBindingSpec extends AnyFunSuite {
 
   /** The repository root: the tests may run from it or from hdl/. */
   private def repo: Path =
-    Seq(Paths.get("."), Paths.get("..")).find(p => Files.isDirectory(p.resolve("boards/wukong-1080")))
-      .getOrElse(fail("boards/wukong-1080 not found from " + Paths.get(".").toAbsolutePath))
+    Seq(Paths.get("."), Paths.get("..")).find(p => Files.isDirectory(p.resolve("hdl/src/test/resources")))
+      .getOrElse(fail("hdl/src/test/resources not found from " + Paths.get(".").toAbsolutePath))
 
   private lazy val handWritten = parse(new String(
-    Files.readAllBytes(repo.resolve("boards/wukong-1080/vivado/constraints/wukong_atari.xdc")), StandardCharsets.UTF_8))
+    Files.readAllBytes(repo.resolve("hdl/src/test/resources/wukong_atari.handwritten.xdc")), StandardCharsets.UTF_8))
   private lazy val generated = parse(WukongAtariBinding.xdc)
 
   test("every port of the hand-written XDC, and no other, on the same pin with the same standard") {

@@ -19,7 +19,11 @@ foreach f [glob [file join $board_root vivado/src/rgb2dvi/*.vhd]] { add_files -n
 add_files -norecurse [file join $board_root vivado/src/rgb2dvi_wrapper.vhd]
 foreach f [get_files -filter {FILE_TYPE == "VHDL"}] { set_property FILE_TYPE "VHDL 2008" $f }
 
-add_files -fileset constrs_1 -norecurse [file join $board_root vivado/constraints/wukong_atari.xdc]
+# The constraints are generated from the board data, with the RTL
+# (WukongAtariBinding; jop-spinalhdl's hw.binding).
+set xdc [file join $repo_root generated/wukong_atari.xdc]
+if {![file exists $xdc]} { puts "ERROR: $xdc not found. Run 'make generate-atari' first."; exit 1 }
+add_files -fileset constrs_1 -norecurse $xdc
 
 set_property top Atari800WukongTop [current_fileset]
 update_compile_order -fileset sources_1

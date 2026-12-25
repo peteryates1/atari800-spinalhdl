@@ -39,8 +39,10 @@ all: build program
 # === Phase 1: Atari at 1080p ===
 ABIT := $(VDIR)/build/wukong_atari/wukong_atari.runs/impl_1/Atari800WukongTop.bit
 
+# The RTL, and the XDC from jop-spinalhdl's hw.binding (WukongAtariBinding):
+# the same requests make the top's ports and bind them to pins.
 generate-atari:
-	cd $(REPO_ROOT) && sbt "hdl/runMain retro.boards.Atari800WukongSv"
+	cd $(REPO_ROOT) && sbt "hdl/runMain retro.boards.Atari800WukongSv" "hdl/runMain retro.boards.Atari800WukongXdc"
 
 create-atari: generate-atari
 	$(VIVADO) -mode batch -source $(VDIR)/tcl/create_atari.tcl

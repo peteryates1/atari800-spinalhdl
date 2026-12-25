@@ -41,7 +41,9 @@ and a fully self-booting cold power cycle from the card alone.
     (the SD card, for browsing/editing small files).
   - Flashed over SWD with a Raspberry Pi Debug Probe (rp2350.cfg).
 
-FPGA pinout is in `vivado/constraints/wukong_atari.xdc`; board-level hardware notes
+FPGA pinout is generated with the RTL (`make generate-atari` writes
+`generated/wukong_atari.xdc` from `WukongAtariBinding`, over jop-spinalhdl's board
+data); board-level hardware notes
 and QMTech reference-design pinouts are in [`HARDWARE.md`](HARDWARE.md) and
 [`pin-mapping.md`](pin-mapping.md).
 
@@ -139,7 +141,9 @@ WiFi — no card-pulling, no MSC/eject. **Off by default**; bring it up from the
 
 - `vivado/src/wukong_atari_mmcm.v`, `wukong_hdmi_mmcm.v` — MMCM clocking
 - `vivado/src/rgb2dvi_wrapper.vhd` + `rgb2dvi/` — Digilent TMDS encoder (VHDL-2008)
-- `vivado/constraints/wukong_atari.xdc` — pinout (clk, HDMI, SPI link, W9825 SDRAM)
+- `generated/wukong_atari.xdc` — pinout (clk, HDMI, SPI link, W9825 SDRAM), generated
+  from `hdl/src/main/scala/retro/boards/WukongAtariBinding.scala`; the hand-written file
+  it replaced is the oracle of `WukongAtariBindingSpec`
 - `vivado/tcl/create_atari.tcl`, `build_atari.tcl` — Vivado project + build
 - RTL: `hdl/src/main/scala/retro/boards/Atari800WukongTop.scala` (top),
   `TextOverlay1080.scala`, `RpAtariKeyboard.scala`, and the shared LG video pipeline
