@@ -8,7 +8,7 @@ import hw.binding.{PinBinding, PinKind, PortDir, PortRequest, Request, Resource,
 // (hw.binding; its status item 216, step 5).
 //
 // The board's facts -- which ball each signal is on -- are the hardware
-// project's (hw.Board.WukongXC7A100T): the 50 MHz clock, the reset key, the
+// project's (boards/qmtech-wukong-xc7a100t.toml): the 50 MHz clock, the reset key, the
 // HDMI pairs, the J11 header and the W9825 SDRAM. What is plugged into J11
 // is this rig's: the Pico 2 W's SPI1 link (picoSpiRig). The port names are
 // this design's (the requests below). Atari800WukongTop makes its ports from
@@ -25,7 +25,7 @@ object WukongAtariBinding {
     devices = Seq(BoardDevice("PICO_SPI1", mapping = Map(
       "SCK" -> "J11:3", "MOSI" -> "J11:4", "CSn" -> "J11:2", "MISO" -> "J11:1"))))
 
-  val assembly = SystemAssembly("wukong-atari", Seq(Board.WukongXC7A100T, picoSpiRig))
+  val assembly = SystemAssembly("wukong-atari", Seq(Board.named("qmtech-wukong-xc7a100t"), picoSpiRig))
 
   private def in1(signal: String, port: String)  = PortRequest.bool(signal, port, PortDir.In)
   private def out1(signal: String, port: String) = PortRequest.bool(signal, port, PortDir.Out)
@@ -47,7 +47,7 @@ object WukongAtariBinding {
     bus("sdram_dqm", PortDir.Out, Seq("DQM0", "DQM1")),
     bus("sdram_dq", PortDir.Analog, (0 to 15).map(i => s"DQ$i")))
 
-  private val board = Board.WukongXC7A100T
+  private val board = Board.named("qmtech-wukong-xc7a100t")
   private val clock50 = board.clocks.find(_.name == "CLK50M").get
 
   /** Every port's pin: the requests bound through the assembly. */
